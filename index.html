@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하루 한 문장</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한 문장">
+<meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)">
+<style>
+:root{--bg:#f4efe6;--card:#fbf8f2;--ink:#2a2723;--sub:#7d766b;--line:#e2dacb;--accent:#9a4a2c;--chip:#ece5d8}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--card:#242220;--ink:#ece6da;--sub:#9d968a;--line:#3a3632;--accent:#d98a62;--chip:#2f2c29}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:100dvh;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.serif{font-family:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR","Batang",serif}
+header{padding:calc(18px + env(safe-area-inset-top)) 22px 6px;display:flex;justify-content:space-between;align-items:baseline}
+header h1{font-size:15px;font-weight:600;letter-spacing:.08em;margin:0;color:var(--sub)}
+.streak{font-size:13px;color:var(--sub)}
+.streak b{color:var(--accent)}
+main{max-width:620px;margin:0 auto;padding:0 18px}
+.view{display:none}.view.on{display:block}
+.date{font-size:13px;color:var(--sub);margin:18px 4px 10px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 26px 24px;position:relative}
+.qcard .mark{position:absolute;top:8px;left:18px;font-size:56px;line-height:1;color:var(--accent);opacity:.25}
+.qtext{font-size:22px;line-height:1.75;margin:10px 0 26px;word-break:keep-all;white-space:pre-wrap}
+.who{font-size:15px;font-weight:600}
+.src{font-size:13px;color:var(--sub);margin-top:4px}
+.yrs{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.actions{display:flex;gap:8px;margin-top:22px}
+.btn{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:11px 0;font-size:14px;font-family:inherit}
+.btn.on{color:var(--accent);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{margin-top:18px}
+.note label{font-size:13px;color:var(--sub);display:block;margin:0 4px 8px}
+textarea,input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:15px;padding:12px 14px}
+textarea{min-height:84px;resize:vertical;line-height:1.6}
+.saved{font-size:12px;color:var(--sub);height:16px;margin:6px 4px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:none;background:var(--chip);color:var(--ink);padding:8px 13px;border-radius:999px;font-size:13px;font-family:inherit}
+.chip.on{background:var(--accent);color:#fff}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.item p{margin:0 0 10px;font-size:16px;line-height:1.7;word-break:keep-all;white-space:pre-wrap}
+.item .meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--sub)}
+.item .meta button{border:none;background:none;color:var(--sub);font-size:18px;padding:0 2px}
+.item .meta button.on{color:var(--accent)}
+.empty{text-align:center;color:var(--sub);font-size:14px;padding:40px 10px;line-height:1.7}
+.h2{font-size:18px;margin:22px 4px 12px;font-weight:600}
+.form{display:flex;flex-direction:column;gap:10px}
+.small{font-size:13px;color:var(--sub);line-height:1.6;margin:4px}
+.row{display:flex;gap:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:none;background:none;color:var(--sub);font-family:inherit;font-size:12px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button span{font-size:19px;line-height:1}
+nav button.on{color:var(--accent)}
+.count{font-size:12.5px;color:var(--sub);margin:0 4px 8px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:.92}
+</style>
+</head>
+<body>
+<header><h1>하루 한 문장</h1><div class="streak" id="streak"></div></header>
+<main>
+  <!-- 오늘 -->
+  <section class="view on" id="v-today">
+    <div class="date" id="today-date"></div>
+    <div class="qcard">
+      <div class="mark serif">“</div>
+      <p class="qtext serif" id="t-text"></p>
+      <div class="who" id="t-who"></div>
+      <div class="src" id="t-src"></div>
+      <div class="actions">
+        <button class="btn" id="t-fav">♡ 저장</button>
+        <button class="btn" id="t-share">공유</button>
+        <button class="btn" id="t-next">다른 문장</button>
+      </div>
+    </div>
+    <div class="note">
+      <label for="t-note">오늘 이 문장을 어떻게 살아볼까</label>
+      <textarea id="t-note" placeholder="한 줄이면 충분해요."></textarea>
+      <div class="saved" id="t-saved"></div>
+    </div>
+  </section>
+
+  <!-- 둘러보기 -->
+  <section class="view" id="v-browse">
+    <div class="h2">둘러보기</div>
+    <input id="b-search" type="search" placeholder="문장, 이름, 책 제목 검색">
+    <div class="chips" id="b-groups" style="margin-top:10px"></div>
+    <div class="chips" id="b-authors"></div>
+    <div class="count" id="b-count"></div>
+    <div class="list" id="b-list"></div>
+  </section>
+
+  <!-- 저장 -->
+  <section class="view" id="v-fav">
+    <div class="h2">저장한 문장</div>
+    <div class="list" id="f-list"></div>
+    <div class="h2">지난 기록</div>
+    <div class="list" id="h-list"></div>
+  </section>
+
+  <!-- 내 문장 -->
+  <section class="view" id="v-mine">
+    <div class="h2">내 문장 추가</div>
+    <p class="small">책을 읽다 마음에 남은 문장을 넣어 두세요. 오늘의 문장에도 섞여 나옵니다.</p>
+    <div class="form">
+      <textarea id="m-text" placeholder="문장"></textarea>
+      <div class="row"><input id="m-author" placeholder="누구의 말인가요"><input id="m-src" placeholder="책 / 출처 (선택)"></div>
+      <button class="btn primary" id="m-add">추가</button>
+    </div>
+    <div class="h2">내가 넣은 문장</div>
+    <div class="list" id="m-list"></div>
+    <div class="h2">백업</div>
+    <p class="small">저장·메모·내 문장은 이 기기에만 보관돼요. 폰을 바꾸기 전에 내보내 두세요.</p>
+    <div class="row">
+      <button class="btn" id="x-export">내보내기</button>
+      <button class="btn" id="x-import">가져오기</button>
+      <input type="file" id="x-file" accept="application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="today" class="on"><span>☀︎</span>오늘</button>
+  <button data-v="browse"><span>☰</span>둘러보기</button>
+  <button data-v="fav"><span>♡</span>저장</button>
+  <button data-v="mine"><span>✎</span>내 문장</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const KEY="daily-sentence-v1";
+const S=Object.assign({fav:[],mine:[],notes:{},history:{},visits:[]},JSON.parse(localStorage.getItem(KEY)||"{}"));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+// 날짜 (기기 현지 시간)
+const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=dkey();
+
+// 모든 문장 (기본 + 내 문장)
+function all(){
+  const base=QUOTES.map((q,i)=>{const a=AUTHORS[q[0]];return{id:"b"+i,text:q[1],src:q[2],who:a.n,yrs:a.y,g:a.g,ak:q[0]}});
+  const mine=S.mine.map(m=>({id:m.id,text:m.text,src:m.src||"",who:m.author||"나의 문장",yrs:"",g:"내 문장",ak:"mine:"+(m.author||"")}));
+  return base.concat(mine);
+}
+const byId=id=>all().find(q=>q.id===id);
+
+// 시드 난수
+function rng(seed){let h=0;for(const c of seed)h=Math.imul(31,h)+c.charCodeAt(0)|0;return()=>{h=Math.imul(h^h>>>15,1|h);h^=h+Math.imul(h^h>>>7,61|h);return((h^h>>>14)>>>0)/4294967296}}
+
+// 아직 안 본 문장 중에서 고르기 — 전부 보면 다시 처음부터
+function pickNew(seed,exclude){
+  const shown=new Set(Object.values(S.history));
+  let pool=all().filter(q=>!shown.has(q.id)&&q.id!==exclude);
+  if(!pool.length)pool=all().filter(q=>q.id!==exclude);
+  return pool[Math.floor(rng(seed)()*pool.length)].id;
+}
+
+// 방문 기록과 연속 일수
+if(!S.visits.includes(TODAY)){S.visits.push(TODAY);S.visits=S.visits.slice(-400)}
+if(!S.history[TODAY]||!byId(S.history[TODAY]))S.history[TODAY]=pickNew(TODAY);
+save();
+function streak(){
+  const set=new Set(S.visits);let n=0;const d=new Date();
+  while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+$("#streak").innerHTML=`<b>${streak()}</b>일째 읽는 중`;
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1500)}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isFav=id=>S.fav.includes(id);
+function toggleFav(id){S.fav=isFav(id)?S.fav.filter(x=>x!==id):[id,...S.fav];save();toast(isFav(id)?"저장했어요":"저장을 뺐어요")}
+
+// 오늘
+function renderToday(){
+  const d=new Date();
+  $("#today-date").textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`;
+  const q=byId(S.history[TODAY]);
+  $("#t-text").textContent=q.text;
+  $("#t-who").innerHTML=esc(q.who)+(q.yrs?`<span class="yrs">${esc(q.yrs)}</span>`:"");
+  $("#t-src").textContent=q.src;
+  const f=$("#t-fav");f.classList.toggle("on",isFav(q.id));f.textContent=isFav(q.id)?"♥ 저장됨":"♡ 저장";
+  $("#t-note").value=S.notes[TODAY]||"";
+}
+$("#t-fav").onclick=()=>{toggleFav(S.history[TODAY]);renderToday()};
+$("#t-next").onclick=()=>{S.history[TODAY]=pickNew(TODAY+Date.now(),S.history[TODAY]);save();renderToday()};
+$("#t-share").onclick=async()=>{
+  const q=byId(S.history[TODAY]);const txt=`“${q.text}”\n— ${q.who}${q.src?", 『"+q.src+"』":""}`;
+  try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast("복사했어요")}}catch(e){}
+};
+let noteT;
+$("#t-note").oninput=e=>{clearTimeout(noteT);noteT=setTimeout(()=>{const v=e.target.value.trim();if(v)S.notes[TODAY]=v;else delete S.notes[TODAY];save();$("#t-saved").textContent="저장됨";setTimeout(()=>$("#t-saved").textContent="",1200)},500)};
+
+// 목록 아이템
+function itemHTML(q,extra=""){
+  return `<div class="item"><p class="serif">${esc(q.text)}</p><div class="meta"><span>${esc(q.who)}${q.src?" · "+esc(q.src):""}${extra}</span><button data-fav="${q.id}" class="${isFav(q.id)?"on":""}">${isFav(q.id)?"♥":"♡"}</button></div></div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-fav]");if(b){toggleFav(b.dataset.fav);b.classList.toggle("on");b.textContent=isFav(b.dataset.fav)?"♥":"♡";if(cur==="today")renderToday()}
+  const d=e.target.closest("[data-del]");if(d&&confirm("이 문장을 지울까요?")){S.mine=S.mine.filter(m=>m.id!==d.dataset.del);S.fav=S.fav.filter(x=>x!==d.dataset.del);save();renderMine()}
+});
+
+// 둘러보기
+let gSel="전체",aSel=null;
+function renderBrowse(){
+  const qs=all();
+  const groups=["전체",...new Set(qs.map(q=>q.g))];
+  $("#b-groups").innerHTML=groups.map(g=>`<button class="chip ${g===gSel?"on":""}" data-g="${g}">${g}</button>`).join("");
+  const inG=qs.filter(q=>gSel==="전체"||q.g===gSel);
+  const authors=[...new Map(inG.map(q=>[q.ak,q.who])).entries()];
+  $("#b-authors").innerHTML=authors.length>1?authors.map(([k,n])=>`<button class="chip ${k===aSel?"on":""}" data-a="${esc(k)}">${esc(n)}</button>`).join(""):"";
+  const term=$("#b-search").value.trim();
+  const list=inG.filter(q=>(!aSel||q.ak===aSel)&&(!term||(q.text+q.who+q.src).includes(term)));
+  $("#b-count").textContent=`${list.length}개의 문장`;
+  $("#b-list").innerHTML=list.map(q=>itemHTML(q)).join("")||`<div class="empty">찾는 문장이 없어요.</div>`;
+}
+$("#b-groups").onclick=e=>{const g=e.target.dataset.g;if(g){gSel=g;aSel=null;renderBrowse()}};
+$("#b-authors").onclick=e=>{const a=e.target.dataset.a;if(a!==undefined){aSel=aSel===a?null:a;renderBrowse()}};
+$("#b-search").oninput=renderBrowse;
+
+// 저장 + 지난 기록
+function renderFav(){
+  const f=S.fav.map(byId).filter(Boolean);
+  $("#f-list").innerHTML=f.map(q=>itemHTML(q)).join("")||`<div class="empty">마음에 드는 문장에 ♡를 눌러 두세요.</div>`;
+  const days=Object.keys(S.history).sort().reverse().filter(d=>d!==TODAY).slice(0,60);
+  $("#h-list").innerHTML=days.map(d=>{const q=byId(S.history[d]);if(!q)return"";const n=S.notes[d];
+    return itemHTML(q," · "+d.slice(5).replace("-","/"))+(n?`<div class="small" style="margin:-4px 8px 6px">✎ ${esc(n)}</div>`:"")}).join("")||`<div class="empty">내일부터 지난 문장과 메모가 여기에 쌓여요.</div>`;
+}
+
+// 내 문장
+function renderMine(){
+  $("#m-list").innerHTML=S.mine.slice().reverse().map(m=>`<div class="item"><p class="serif">${esc(m.text)}</p><div class="meta"><span>${esc(m.author||"나의 문장")}${m.src?" · "+esc(m.src):""}</span><button data-del="${m.id}">✕</button></div></div>`).join("")||`<div class="empty">아직 넣은 문장이 없어요.</div>`;
+}
+$("#m-add").onclick=()=>{
+  const text=$("#m-text").value.trim();if(!text)return toast("문장을 입력해 주세요");
+  S.mine.push({id:"u"+Date.now(),text,author:$("#m-author").value.trim(),src:$("#m-src").value.trim()});save();
+  $("#m-text").value=$("#m-author").value=$("#m-src").value="";renderMine();toast("추가했어요");
+};
+$("#x-export").onclick=()=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));
+  a.download=`하루한문장-백업-${TODAY}.json`;a.click();
+};
+$("#x-import").onclick=()=>$("#x-file").click();
+$("#x-file").onchange=async e=>{
+  try{const d=JSON.parse(await e.target.files[0].text());
+    S.fav=[...new Set([...(d.fav||[]),...S.fav])];
+    const ids=new Set(S.mine.map(m=>m.id));S.mine=S.mine.concat((d.mine||[]).filter(m=>!ids.has(m.id)));
+    S.notes=Object.assign({},d.notes,S.notes);S.history=Object.assign({},d.history,S.history);
+    S.visits=[...new Set([...(d.visits||[]),...S.visits])].sort();
+    save();toast("가져왔어요");renderMine();
+  }catch(err){toast("파일을 읽지 못했어요")}
+};
+
+// 탭
+let cur="today";
+document.querySelector("nav").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;cur=b.dataset.v;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+cur));
+  ({today:renderToday,browse:renderBrowse,fav:renderFav,mine:renderMine})[cur]();window.scrollTo(0,0);
+};
+
+// 자정이 지나 다시 열면 새 문장
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dkey()!==TODAY)location.reload()});
+
+renderToday();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
